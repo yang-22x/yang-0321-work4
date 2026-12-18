@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>主题商城 · 精选好物</title>
+<!-- 老师提供的样式，保持原样不改动 -->
+<link rel="stylesheet" href="style.css">
+<!-- 只在本页面追加的一点细节美化，不改动 style.css 文件本身 -->
+<style>
+body{background:linear-gradient(180deg,#f6fbf7 0%,#f0f6f1 60%,#eff5f0 100%)}
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;bottom:-70px;width:210px;height:210px;border-radius:50%;background:#ffffff59}
+.hero-icon{position:relative;z-index:1;transform:rotate(-6deg);filter:drop-shadow(0 8px 14px #2f6a4a26)}
+.panel{transition:box-shadow .25s ease}
+.panel:hover{box-shadow:0 12px 28px #244c3614}
+.goods-card{transition:transform .25s ease,box-shadow .25s ease}
+.goods-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #244c3617}
+.goods-picture{font-size:70px}
+.goods-picture span,.goods-picture{filter:drop-shadow(0 6px 10px #28523724)}
+.goods-card:hover .goods-picture img{transform:scale(1.03)}
+.goods-picture img{transition:transform .35s ease}
+.goods-card input{transition:background .2s ease,transform .12s ease}
+.goods-card input:active{transform:scale(.98)}
+.cart-row{border-radius:9px;transition:background .2s ease}
+.cart-row:hover{background:#f8fbf9}
+.digital{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <div class="brand">果然新鲜果蔬店<small>FRESH FRUIT STORE</small></div>
+    <div class="top-note">新鲜直达 · 当日采摘</div>
+    <a href="#cartPanel" class="cart-link">🛒 购物车 <span id="cartCount">0</span> 件</a>
+  </div>
+
+  <!-- 首屏：大标题 -->
+  <div class="hero">
+    <div>
+      <p class="eyebrow">FRESH SHOP</p>
+      <h1>主题商城 · 精选好物</h1>
+      <p class="hero-text">一颗一颗挑过的好果子，甜度和口感都替你尝过了。</p>
+      <a href="#goodsHeading" class="hero-link">去选购 →</a>
+    </div>
+    <div class="hero-icon">🍎</div>
+  </div>
+
+  <!-- 时钟 + 购物车 -->
+  <div class="clock-order-grid">
+
+    <div class="panel">
+      <h2>当前时间 ⏰</h2>
+      <div class="clock">
+        <em class="num n12">12</em><em class="num n1">1</em><em class="num n2">2</em><em class="num n3">3</em>
+        <em class="num n4">4</em><em class="num n5">5</em><em class="num n6">6</em><em class="num n7">7</em>
+        <em class="num n8">8</em><em class="num n9">9</em><em class="num n10">10</em><em class="num n11">11</em>
+        <div class="hand hour" id="hourHand"></div>
+        <div class="hand minute" id="minuteHand"></div>
+        <div class="hand second" id="secondHand"></div>
+        <div class="pin"></div>
+      </div>
+      <div class="digital" id="digitalTime">00:00:00</div>
+      <div class="date" id="digitalDate">—</div>
+      <div class="time-rule" id="timeTip">—</div>
+    </div>
+
+    <div class="panel" id="cartPanel">
+      <h2>购物车 🧺</h2>
+      <div class="cart-items" id="cartList">暂无商品</div>
+      <div class="summary">
+        <div><p>商品合计</p><b id="subtotal">¥0.00</b></div>
+        <div><p>配送费</p><b id="deliveryFee">¥0.00</b></div>
+        <div><p>满减优惠</p><b id="saleDiscount">-¥0.00</b></div>
+        <div><p>限时时段优惠</p><b id="timeDiscount">-¥0.00</b></div>
+        <div class="pay-total"><p>应付总额</p><b id="totalPay">¥0.00</b></div>
+      </div>
+      <button class="checkout-btn" id="checkoutBtn">提交订单</button>
+      <div class="message" id="msg"></div>
+    </div>
+
+  </div>
+
+  <!-- 商品区 -->
+  <div class="goods-heading" id="goodsHeading">
+    <div>
+      <h2>精选商品</h2>
+      <p>新鲜果蔬，产地直供</p>
+    </div>
+    <p>🚚 满 59 收 6 元配送费，满 99 立减 10 元</p>
+  </div>
+  <div class="goods-grid" id="goodsWrap"><!-- JS 循环渲染商品 --></div>
+
+  <!-- 规则区 -->
+  <div class="rules">
+    <div class="rules-grid">
+      <div><b>配送说明</b><p>不足 59 元免配送费；59～99 元收 6 元配送费；99 元及以上免配送费并立减 10 元。</p></div>
+      <div><b>限时优惠</b><p>07:00–09:00 减 3 元｜19:00–21:00 减 5 元（两段不叠加）</p></div>
+      <div><b>售后保障</b><p>收到坏果包赔，支持售后申请。</p></div>
+    </div>
+    <p class="note">作业：学号末位 1 → 水果蔬果主题｜HTML + CSS + JavaScript</p>
+  </div>
+
+  <div class="footer">© 2026 个性化线上商城 · HTML + CSS + JavaScript</div>
+</div>
+
+<script>
+/* ========== 数据：数组 ========== */
+const goodsList = [
+  { name: '丹东红颜草莓', price: 39.90, icon: '🍓', img: '' },
+  { name: '阳光玫瑰青提', price: 32.80, icon: '🍇', img: '' },
+  { name: '烟台红富士苹果', price: 19.90, icon: '', img: 'images/apple.jpg' }
+];
+const timeOffList = [
+  { startH: 7,  startM: 0, endH: 9,  endM: 0, off: 3 },
+  { startH: 19, startM: 0, endH: 21, endM: 0, off: 5 }
+];
+let cart = [];
+
+/* ========== 渲染商品：前两件 emoji，第三件外部图片 ========== */
+const goodsWrap = document.getElementById('goodsWrap');
+for (let i = 0; i < goodsList.length; i++) {
+  const g = goodsList[i];
+  let picHtml = '';
+  if (g.icon) {
+    picHtml = '<div class="goods-picture">' + g.icon + '</div>';
+  } else {
+    picHtml = '<div class="goods-picture"><img src="' + g.img + '" alt="' + g.name + '"></div>';
+  }
+  goodsWrap.innerHTML += '<div class="goods-card">' + picHtml
+    + '<h3>' + g.name + '</h3>'
+    + '<p class="goods-desc">新鲜采摘，品质优选</p>'
+    + '<div class="goods-price">¥' + g.price.toFixed(2) + '</div>'
+    + '<input type="button" value="加入购物车" class="add-btn" data-index="' + i + '">'
+    + '</div>';
+}
+
+/* ========== 加入购物车：点击事件 ========== */
+document.querySelectorAll('.add-btn').forEach(function (btn) {
+  btn.onclick = function () {
+    const idx = Number(this.dataset.index);
+    const target = cart.find(function (item) { return item.index === idx; });
+    if (target) {
+      target.count += 1;
+    } else {
+      cart.push({ index: idx, count: 1 });
+    }
+    document.getElementById('msg').innerText = '已加入购物车：' + goodsList[idx].name;
+    renderCart();
+  };
+});
+
+/* ========== 渲染购物车并计算金额 ========== */
+function renderCart() {
+  const cartListDom = document.getElementById('cartList');
+  let subtotal = 0;
+  let html = '';
+
+  for (let item of cart) {
+    const g = goodsList[item.index];
+    const sum = g.price * item.count;
+    subtotal += sum;
+    html += '<div class="cart-row">'
+         +    '<p>' + (g.icon || '🍎') + ' ' + g.name + ' × ' + item.count + '</p>'
+         +    '<b>¥' + sum.toFixed(2) + '</b>'
+         +    '<input type="button" value="移除" class="del-btn" data-i="' + item.index + '">'
+         +  '</div>';
+  }
+  if (cart.length === 0) html = '暂无商品';
+  cartListDom.innerHTML = html;
+  document.getElementById('cartCount').innerText = cart.reduce(function (s, v) { return s + v.count; }, 0);
+
+  /* 配送费与满减：if…else 判断 */
+  let delivery = 0;
+  let saleDiscount = 0;
+  if (subtotal >= 99) {
+    delivery = 0;
+    saleDiscount = 10;
+  } else if (subtotal >= 59) {
+    delivery = 6;
+  } else {
+    delivery = 0;
+  }
+
+  /* 限时优惠：Date 取时分 + 逻辑运算符 */
+  let timeDiscount = 0;
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  for (let t of timeOffList) {
+    const startMin = t.startH * 60 + t.startM;
+    const endMin = t.endH * 60 + t.endM;
+    if (nowMin >= startMin && nowMin < endMin) {
+      timeDiscount = t.off;
+    }
+  }
+  if (subtotal === 0) timeDiscount = 0;
+
+  let final = subtotal + delivery - saleDiscount - timeDiscount;
+  if (final < 0) final = 0;
+
+  document.getElementById('subtotal').innerText = '¥' + subtotal.toFixed(2);
+  document.getElementById('deliveryFee').innerText = '¥' + delivery.toFixed(2);
+  document.getElementById('saleDiscount').innerText = '-¥' + saleDiscount.toFixed(2);
+  document.getElementById('timeDiscount').innerText = '-¥' + timeDiscount.toFixed(2);
+  document.getElementById('totalPay').innerText = '¥' + final.toFixed(2);
+
+  /* 移除按钮：数量 -1，减到 0 自动删除 */
+  document.querySelectorAll('.del-btn').forEach(function (b) {
+    b.onclick = function () {
+      const di = Number(this.dataset.i);
+      const one = cart.find(function (x) { return x.index === di; });
+      if (one.count > 1) {
+        one.count -= 1;
+        document.getElementById('msg').innerText = '已移除一件：' + goodsList[di].name;
+      } else {
+        cart = cart.filter(function (x) { return x.index !== di; });
+        document.getElementById('msg').innerText = '已移除：' + goodsList[di].name;
+      }
+      renderCart();
+    };
+  });
+}
+
+/* ========== 模拟时钟：Date + setInterval 每秒转 ========== */
+function updateClock() {
+  const d = new Date();
+  const h = d.getHours();
+  const m = d.getMinutes();
+  const s = d.getSeconds();
+
+  document.getElementById('hourHand').style.transform =
+    'translateX(-50%) rotate(' + ((h % 12) * 30 + m * 0.5) + 'deg)';
+  document.getElementById('minuteHand').style.transform =
+    'translateX(-50%) rotate(' + (m * 6 + s * 0.1) + 'deg)';
+  document.getElementById('secondHand').style.transform =
+    'translateX(-50%) rotate(' + (s * 6) + 'deg)';
+
+  const pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+  document.getElementById('digitalTime').innerText = pad(h) + ':' + pad(m) + ':' + pad(s);
+  document.getElementById('digitalDate').innerText =
+    d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 星期' + '日一二三四五六'[d.getDay()];
+
+  /* 优惠提示 */
+  const nowMin = h * 60 + m;
+  let tip = '';
+  let active = false;
+  for (let t of timeOffList) {
+    const startMin = t.startH * 60 + t.startM;
+    const endMin = t.endH * 60 + t.endM;
+    if (nowMin >= startMin && nowMin < endMin) {
+      tip = '🔥 限时优惠进行中 ' + t.startH + ':00–' + t.endH + ':00 · 立减 ' + t.off + ' 元';
+      active = true;
+    }
+  }
+  if (!active) {
+    if (nowMin < timeOffList[0].startH * 60) {
+      tip = '⏰ 当前不在优惠时段 · 下一场 07:00–09:00 减 3 元';
+    } else if (nowMin < timeOffList[1].startH * 60) {
+      tip = '⏰ 当前不在优惠时段 · 下一场 19:00–21:00 减 5 元';
+    } else {
+      tip = '⏰ 今日优惠已结束 · 明日 07:00–09:00 减 3 元';
+    }
+  }
+  document.getElementById('timeTip').innerText = tip;
+
+  /* 每分钟变化都会重新判断优惠 */
+  renderCart();
+}
+
+/* ========== 提交订单 ========== */
+document.getElementById('checkoutBtn').onclick = function () {
+  if (cart.length === 0) {
+    document.getElementById('msg').innerText = '购物车是空的，先加几件水果再结算吧 🛒';
+    return;
+  }
+  document.getElementById('msg').innerText =
+    '下单成功！应付 ' + document.getElementById('totalPay').innerText + '，预计 30 分钟内送达 🎉';
+};
+
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
